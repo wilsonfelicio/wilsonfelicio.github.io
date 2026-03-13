@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOLTS Dashboard - Job Openings by Sector | January 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-alt: #f9fafb;
+    --border: #e2e5ea;
+    --border-light: #eef0f3;
+    --text-primary: #1a1d26;
+    --text-secondary: #4b5064;
+    --text-muted: #7c8194;
+    --accent: #2563eb;
+    --accent-light: #eff4ff;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --amber: #d97706;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md: 0 2px 4px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.06);
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top Bar */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .topbar-logo {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.5px;
+  }
+  .topbar-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+  }
+  .topbar-title span {
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .topbar-badge {
+    background: var(--accent-light);
+    color: var(--accent);
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .topbar-date {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .main { max-width: 1360px; margin: 0 auto; padding: 28px 40px 60px; }
+
+  /* Section Headers */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+    margin-top: 8px;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .section-link {
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+  .kpi-card:nth-child(1)::before { background: var(--accent); }
+  .kpi-card:nth-child(2)::before { background: #8b5cf6; }
+  .kpi-card:nth-child(3)::before { background: #f59e0b; }
+  .kpi-card:nth-child(4)::before { background: #06b6d4; }
+  .kpi-card:nth-child(5)::before { background: #ec4899; }
+  .kpi-label {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .kpi-value {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--text-primary);
+    line-height: 1.1;
+  }
+  .kpi-meta {
+    display: flex;
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .kpi-change {
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 8px;
+    border-radius: 5px;
+  }
+  .kpi-change.up { color: var(--green); background: var(--green-bg); }
+  .kpi-change.down { color: var(--red); background: var(--red-bg); }
+  .kpi-change.neutral { color: var(--amber); background: #fffbeb; }
+  .kpi-change-label { color: var(--text-muted); font-size: 11px; margin-left: 2px; }
+
+  /* Insight Panel */
+  .insight-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow-sm);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+  }
+  .insight-icon {
+    width: 40px; height: 40px;
+    background: var(--accent-light);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .insight-content h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+  }
+  .insight-list { list-style: none; columns: 2; column-gap: 32px; }
+  .insight-list li {
+    padding: 5px 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    break-inside: avoid;
+    position: relative;
+    padding-left: 14px;
+  }
+  .insight-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .insight-list li strong { color: var(--text-primary); font-weight: 600; }
+
+  /* Chart Grid */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 32px;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow-sm);
+  }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .chart-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+  }
+  .chart-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface-alt);
+    border: 1px solid var(--border-light);
+    padding: 3px 10px;
+    border-radius: 5px;
+    font-weight: 500;
+  }
+  .chart-container { position: relative; width: 100%; }
+  .chart-container.tall { height: 360px; }
+  .chart-container.short { height: 280px; }
+
+  /* Filter Row */
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active {
+    background: var(--accent-light);
+    border-color: rgba(37,99,235,0.25);
+  }
+
+  /* Table */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .table-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .table-header h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .sector-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .sector-table th {
+    text-align: left;
+    padding: 11px 20px;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+  }
+  .sector-table td {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border-light);
+    color: var(--text-secondary);
+  }
+  .sector-table tbody tr:hover { background: var(--surface-alt); }
+  .sector-table tbody tr:last-child td { border-bottom: none; }
+  .sector-table .bar-cell { width: 22%; }
+  .mini-bar {
+    height: 6px;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+  .mini-bar-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border-light);
+  }
+  .change-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .change-pill.positive { background: var(--green-bg); color: var(--green); }
+  .change-pill.negative { background: var(--red-bg); color: var(--red); }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    padding: 24px 0 0;
+    border-top: 1px solid var(--border);
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 900px) {
+    .chart-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .main { padding: 20px 16px 40px; }
+    .topbar { padding: 14px 16px; }
+    .insight-list { columns: 1; }
+    .insight-panel { grid-template-columns: 1fr; }
+    .insight-icon { display: none; }
+  }
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+    .topbar-right { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">JO</div>
+    <div class="topbar-title">JOLTS Dashboard<span>| U.S. Labor Market</span></div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-badge">January 2026 Data</div>
+    <div class="topbar-date">Released Mar 13, 2026</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="section-header">
+    <div class="section-title">Summary Metrics</div>
+  </div>
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="insight-panel">
+    <div class="insight-icon">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--accent)"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    </div>
+    <div class="insight-content">
+      <h3>Key Insights &mdash; January 2026</h3>
+      <ul class="insight-list" id="insightList"></ul>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">Total Nonfarm Overview</div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card full">
+      <div class="chart-header">
+        <div class="chart-title">Job Openings Trend</div>
+        <div class="chart-tag">Thousands, Seasonally Adjusted</div>
+      </div>
+      <div class="chart-container tall">
+        <canvas id="trendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">Industry Sector Analysis</div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Openings by Sector</div>
+        <div class="chart-tag">Jan 2026</div>
+      </div>
+      <div class="chart-container tall">
+        <canvas id="sectorBar"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Year-over-Year Change</div>
+        <div class="chart-tag">Jan 2026 vs Jan 2025</div>
+      </div>
+      <div class="chart-container tall">
+        <canvas id="yoyChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card full">
+      <div class="chart-header">
+        <div class="chart-title">Sector Trends Over Time</div>
+        <div class="chart-tag">Click to toggle sectors</div>
+      </div>
+      <div class="filter-row" id="sectorFilters"></div>
+      <div class="chart-container tall">
+        <canvas id="sectorTrends"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Sector Composition</div>
+        <div class="chart-tag">Jan 2026</div>
+      </div>
+      <div class="chart-container short">
+        <canvas id="pieChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Month-over-Month Change</div>
+        <div class="chart-tag">Jan 2026 vs Dec 2025</div>
+      </div>
+      <div class="chart-container short">
+        <canvas id="momChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">Labor Market Dynamics</div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Hires vs Quits</div>
+        <div class="chart-tag">Total Nonfarm (K)</div>
+      </div>
+      <div class="chart-container short">
+        <canvas id="hiresQuits"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Openings-to-Hires Ratio</div>
+        <div class="chart-tag">Market Tightness</div>
+      </div>
+      <div class="chart-container short">
+        <canvas id="ratioChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">Detailed Breakdown</div>
+  </div>
+  <div class="table-card">
+    <div class="table-header">
+      <h3>Sector Performance Summary</h3>
+      <div class="chart-tag">All figures in thousands</div>
+    </div>
+    <table class="sector-table" id="sectorTable">
+      <thead>
+        <tr>
+          <th>Sector</th>
+          <th style="text-align:right">Jan 2026</th>
+          <th style="text-align:right">Dec 2025</th>
+          <th>MoM Change</th>
+          <th style="text-align:right">Jan 2025</th>
+          <th>YoY Change</th>
+          <th class="bar-cell">Relative Size</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    Data Source: <a href="https://www.bls.gov/jlt/" target="_blank">U.S. Bureau of Labor Statistics</a> via
+    <a href="https://fred.stlouisfed.org/series/JTSJOL" target="_blank">FRED</a>
+    &nbsp;&middot;&nbsp; JOLTS Survey &nbsp;&middot;&nbsp; Seasonally Adjusted &nbsp;&middot;&nbsp; Updated March 13, 2026
+  </div>
+</div>
+
+<script>
+const DATA = {
+  dates: ['Jan 23','Feb 23','Mar 23','Apr 23','May 23','Jun 23','Jul 23','Aug 23','Sep 23','Oct 23','Nov 23','Dec 23','Jan 24','Feb 24','Mar 24','Apr 24','May 24','Jun 24','Jul 24','Aug 24','Sep 24','Oct 24','Nov 24','Dec 24','Jan 25','Feb 25','Mar 25','Apr 25','May 25','Jun 25','Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26'],
+  totalNonfarm: [10318,9857,9655,9966,9368,9180,8657,9254,9259,8580,8602,8520,8378,8440,8206,7529,7782,7416,7426,7520,6943,7379,7566,7295,7431,7242,6952,7098,7310,7204,7089,6919,7169,7170,6846,6550,6946],
+  construction: [309,362,301,382,381,417,377,404,428,420,444,411,413,394,342,329,389,288,249,342,246,241,233,135,232,255,278,207,222,224,305,213,206,196,292,245,231],
+  manufacturing: [717,665,683,653,557,575,514,576,605,568,535,597,557,551,517,491,541,471,481,461,466,437,415,401,447,400,389,376,401,391,428,416,389,426,389,426,495],
+  tradeTranUtil: [1741,1721,1428,1713,1554,1393,1436,1232,1333,1320,1313,1260,999,1038,1021,993,1006,1055,961,1067,964,961,936,1007,1065,1008,949,1012,915,1054,1099,1140,1054,1257,1115,976,1131],
+  profBusSvc: [2019,1844,1825,1808,1651,1527,1254,1561,1499,1478,1329,1375,1438,1424,1311,1232,1325,1097,1302,1308,1230,1253,1508,1295,1253,1222,1211,1339,1224,1332,1240,1095,1267,1268,1309,1167,977],
+  healthCare: [1786,1678,1729,1753,1661,1754,1782,1910,1794,1663,1726,1828,1845,1786,1707,1491,1649,1607,1523,1521,1298,1477,1521,1410,1475,1457,1312,1525,1614,1466,1295,1366,1417,1349,1373,1260,1410],
+  leisureHosp: [1523,1422,1447,1378,1310,1208,1206,1185,1333,1150,1160,957,1106,1105,1211,1060,825,906,961,939,887,1007,1012,1222,1009,994,946,827,1076,999,970,1050,1152,1081,873,956,1041],
+  government: [1078,996,1038,1059,1079,1116,995,1055,992,968,1031,991,892,909,992,869,1027,968,933,952,872,909,884,889,879,875,834,817,793,859,781,720,764,786,658,722,748],
+  eduHealth: [1979,1855,1924,1893,1868,1926,1951,2080,1969,1834,1893,2020,2002,1928,1889,1709,1833,1796,1703,1668,1470,1633,1704,1573,1628,1625,1454,1683,1761,1603,1429,1512,1548,1476,1490,1416,1539],
+  hires: [6370,5989,5925,5876,6119,5928,5672,5846,5773,5765,5535,5583,5591,5618,5452,5469,5492,5137,5430,5204,5427,5228,5155,5292,5238,5236,5333,5391,5328,5327,5225,5145,5244,5180,5019,5272,5294],
+  quits: [3839,3917,3800,3617,3999,3693,3552,3621,3644,3574,3576,3412,3347,3482,3289,3438,3386,3280,3359,3240,3123,3215,3050,3085,3203,3153,3456,3144,3287,3254,3132,3095,2990,2980,3119,3225,3137]
+};
+
+const SECTORS = [
+  { key: 'healthCare', label: 'Health Care & Social Assistance', color: '#2563eb' },
+  { key: 'tradeTranUtil', label: 'Trade, Transp. & Utilities', color: '#0891b2' },
+  { key: 'leisureHosp', label: 'Leisure & Hospitality', color: '#d97706' },
+  { key: 'profBusSvc', label: 'Professional & Business Svcs', color: '#7c3aed' },
+  { key: 'government', label: 'Government', color: '#64748b' },
+  { key: 'manufacturing', label: 'Manufacturing', color: '#059669' },
+  { key: 'construction', label: 'Construction', color: '#e11d48' },
+];
+
+const latest = DATA.dates.length - 1;
+const prev = latest - 1;
+const yoyIdx = latest - 12;
+
+Chart.defaults.color = '#7c8194';
+Chart.defaults.borderColor = '#eef0f3';
+Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+Chart.defaults.font.size = 11;
+
+const tooltipStyle = {
+  backgroundColor: '#1a1d26',
+  titleColor: '#fff',
+  bodyColor: '#d1d5db',
+  borderColor: '#374151',
+  borderWidth: 1,
+  cornerRadius: 8,
+  padding: 10,
+  titleFont: { weight: '600', size: 12 },
+  bodyFont: { size: 12 },
+  displayColors: true,
+  boxPadding: 4,
+};
+
+// KPI Cards
+function renderKPIs() {
+  const grid = document.getElementById('kpiGrid');
+  const kpis = [
+    { label: 'Total Job Openings', value: `${(DATA.totalNonfarm[latest]/1000).toFixed(1)}M`, mom: DATA.totalNonfarm[latest] - DATA.totalNonfarm[prev], yoy: DATA.totalNonfarm[latest] - DATA.totalNonfarm[yoyIdx] },
+    { label: 'Total Hires', value: `${(DATA.hires[latest]/1000).toFixed(1)}M`, mom: DATA.hires[latest] - DATA.hires[prev], yoy: DATA.hires[latest] - DATA.hires[yoyIdx] },
+    { label: 'Total Quits', value: `${(DATA.quits[latest]/1000).toFixed(1)}M`, mom: DATA.quits[latest] - DATA.quits[prev], yoy: DATA.quits[latest] - DATA.quits[yoyIdx] },
+    { label: 'Openings / Hires', value: (DATA.totalNonfarm[latest] / DATA.hires[latest]).toFixed(2), mom: (DATA.totalNonfarm[latest]/DATA.hires[latest]) - (DATA.totalNonfarm[prev]/DATA.hires[prev]), yoy: (DATA.totalNonfarm[latest]/DATA.hires[latest]) - (DATA.totalNonfarm[yoyIdx]/DATA.hires[yoyIdx]), isRatio: true },
+    { label: 'Quits / Hires', value: `${((DATA.quits[latest]/DATA.hires[latest])*100).toFixed(1)}%`, mom: ((DATA.quits[latest]/DATA.hires[latest]) - (DATA.quits[prev]/DATA.hires[prev]))*100, yoy: ((DATA.quits[latest]/DATA.hires[latest]) - (DATA.quits[yoyIdx]/DATA.hires[yoyIdx]))*100, isPercent: true }
+  ];
+
+  grid.innerHTML = kpis.map(k => {
+    const momDir = k.mom > 0 ? 'up' : k.mom < 0 ? 'down' : 'neutral';
+    const yoyDir = k.yoy > 0 ? 'up' : k.yoy < 0 ? 'down' : 'neutral';
+    const momArr = k.mom > 0 ? '&#9650;' : k.mom < 0 ? '&#9660;' : '&#8212;';
+    const yoyArr = k.yoy > 0 ? '&#9650;' : k.yoy < 0 ? '&#9660;' : '&#8212;';
+    const fmtM = k.isRatio ? Math.abs(k.mom).toFixed(2) : k.isPercent ? Math.abs(k.mom).toFixed(1)+'pp' : Math.abs(k.mom).toLocaleString()+'K';
+    const fmtY = k.isRatio ? Math.abs(k.yoy).toFixed(2) : k.isPercent ? Math.abs(k.yoy).toFixed(1)+'pp' : Math.abs(k.yoy).toLocaleString()+'K';
+    return `<div class="kpi-card">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-meta">
+        <div class="kpi-change ${momDir}">${momArr} ${fmtM}<span class="kpi-change-label">MoM</span></div>
+        <div class="kpi-change ${yoyDir}">${yoyArr} ${fmtY}<span class="kpi-change-label">YoY</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Insights
+function renderInsights() {
+  const list = document.getElementById('insightList');
+  const totalMom = DATA.totalNonfarm[latest] - DATA.totalNonfarm[prev];
+  const totalYoy = DATA.totalNonfarm[latest] - DATA.totalNonfarm[yoyIdx];
+  const ratio = (DATA.totalNonfarm[latest] / DATA.hires[latest]).toFixed(2);
+
+  const sectorChanges = SECTORS.map(s => ({
+    label: s.label, mom: DATA[s.key][latest] - DATA[s.key][prev], yoy: DATA[s.key][latest] - DATA[s.key][yoyIdx], latest: DATA[s.key][latest]
+  }));
+  const bestMom = sectorChanges.reduce((a,b) => a.mom > b.mom ? a : b);
+  const worstMom = sectorChanges.reduce((a,b) => a.mom < b.mom ? a : b);
+  const worstYoy = sectorChanges.reduce((a,b) => a.yoy < b.yoy ? a : b);
+
+  const insights = [
+    `Total nonfarm openings at <strong>6.946M</strong> in Jan 2026, ${totalMom > 0 ? 'up' : 'down'} ${Math.abs(totalMom)}K from Dec (${totalMom > 0 ? '+' : ''}${((totalMom/DATA.totalNonfarm[prev])*100).toFixed(1)}% MoM)`,
+    `Year-over-year openings ${totalYoy > 0 ? 'up' : 'down'} ${Math.abs(totalYoy)}K (${((totalYoy/DATA.totalNonfarm[yoyIdx])*100).toFixed(1)}%) vs Jan 2025`,
+    `Openings-to-hires ratio at <strong>${ratio}</strong>, continuing normalization from post-pandemic highs (~2.0)`,
+    `<strong>MoM winner:</strong> ${bestMom.label} (+${bestMom.mom}K) &nbsp;|&nbsp; <strong>MoM laggard:</strong> ${worstMom.label} (${worstMom.mom}K)`,
+    `Professional & Business Services dropped to <strong>977K</strong> openings, the lowest reading in this series`,
+    `Quits steady at <strong>3.137M</strong>, well below 2023 levels &mdash; workers staying put amid cooling demand`,
+  ];
+  list.innerHTML = insights.map(i => `<li>${i}</li>`).join('');
+}
+
+// Total Nonfarm Trend
+function renderTrendChart() {
+  const ctx = document.getElementById('trendChart');
+  const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 360);
+  gradient.addColorStop(0, 'rgba(37,99,235,0.12)');
+  gradient.addColorStop(1, 'rgba(37,99,235,0.01)');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: DATA.dates,
+      datasets: [{
+        label: 'Job Openings (K)',
+        data: DATA.totalNonfarm,
+        borderColor: '#2563eb',
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.35,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: '#2563eb',
+        pointHoverBorderColor: '#fff',
+        pointHoverBorderWidth: 2,
+        borderWidth: 2.5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { ...tooltipStyle, callbacks: { label: ctx => `${ctx.parsed.y.toLocaleString()}K openings` } } },
+      scales: {
+        y: { grid: { color: '#f0f1f4' }, ticks: { callback: v => (v/1000).toFixed(1)+'M', padding: 8 }, border: { display: false } },
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 12, padding: 8 }, border: { display: false } }
+      }
+    }
+  });
+}
+
+// Sector Bar
+function renderSectorBar() {
+  const sorted = [...SECTORS].sort((a,b) => DATA[b.key][latest] - DATA[a.key][latest]);
+  new Chart(document.getElementById('sectorBar'), {
+    type: 'bar',
+    data: {
+      labels: sorted.map(s => s.label),
+      datasets: [{ data: sorted.map(s => DATA[s.key][latest]), backgroundColor: sorted.map(s => s.color + '22'), borderColor: sorted.map(s => s.color), borderWidth: 1.5, borderRadius: 5, barThickness: 30 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { ...tooltipStyle, callbacks: { label: ctx => `${ctx.parsed.x.toLocaleString()}K openings` } } },
+      scales: {
+        x: { grid: { color: '#f0f1f4' }, ticks: { callback: v => v+'K', padding: 8 }, border: { display: false } },
+        y: { grid: { display: false }, ticks: { font: { size: 11 }, padding: 4 }, border: { display: false } }
+      }
+    }
+  });
+}
+
+// YoY
+function renderYoYChart() {
+  const changes = SECTORS.map(s => ({ label: s.label, change: DATA[s.key][latest] - DATA[s.key][yoyIdx] })).sort((a,b) => b.change - a.change);
+  new Chart(document.getElementById('yoyChart'), {
+    type: 'bar',
+    data: {
+      labels: changes.map(c => c.label),
+      datasets: [{ data: changes.map(c => c.change), backgroundColor: changes.map(c => c.change >= 0 ? 'rgba(22,163,74,0.15)' : 'rgba(220,38,38,0.15)'), borderColor: changes.map(c => c.change >= 0 ? '#16a34a' : '#dc2626'), borderWidth: 1.5, borderRadius: 5, barThickness: 30 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { ...tooltipStyle, callbacks: { label: ctx => `${ctx.parsed.x > 0 ? '+' : ''}${ctx.parsed.x}K YoY` } } },
+      scales: {
+        x: { grid: { color: '#f0f1f4' }, ticks: { callback: v => (v>0?'+':'')+v+'K', padding: 8 }, border: { display: false } },
+        y: { grid: { display: false }, ticks: { font: { size: 11 }, padding: 4 }, border: { display: false } }
+      }
+    }
+  });
+}
+
+// Sector Trends
+function renderSectorTrends() {
+  const chart = new Chart(document.getElementById('sectorTrends'), {
+    type: 'line',
+    data: {
+      labels: DATA.dates,
+      datasets: SECTORS.map(s => ({
+        label: s.label, data: DATA[s.key], borderColor: s.color, backgroundColor: 'transparent',
+        tension: 0.35, pointRadius: 0, pointHoverRadius: 4, borderWidth: 2
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { ...tooltipStyle, callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()}K` } } },
+      scales: {
+        y: { grid: { color: '#f0f1f4' }, ticks: { callback: v => v+'K', padding: 8 }, border: { display: false } },
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 12, padding: 8 }, border: { display: false } }
+      }
+    }
+  });
+
+  const container = document.getElementById('sectorFilters');
+  SECTORS.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn active';
+    btn.innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${s.color};margin-right:6px;vertical-align:middle"></span>${s.label}`;
+    btn.style.color = s.color;
+    btn.onclick = () => {
+      const meta = chart.getDatasetMeta(i);
+      meta.hidden = !meta.hidden;
+      btn.classList.toggle('active');
+      btn.style.opacity = meta.hidden ? 0.35 : 1;
+      chart.update();
+    };
+    container.appendChild(btn);
+  });
+}
+
+// Hires vs Quits
+function renderHiresQuits() {
+  new Chart(document.getElementById('hiresQuits'), {
+    type: 'line',
+    data: {
+      labels: DATA.dates,
+      datasets: [
+        { label: 'Hires', data: DATA.hires, borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.06)', fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2 },
+        { label: 'Quits', data: DATA.quits, borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.06)', fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10, font: { size: 11, weight: '500' }, padding: 16 } }, tooltip: { ...tooltipStyle, callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()}K` } } },
+      scales: {
+        y: { grid: { color: '#f0f1f4' }, ticks: { callback: v => (v/1000).toFixed(1)+'M', padding: 8 }, border: { display: false } },
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 10, padding: 8 }, border: { display: false } }
+      }
+    }
+  });
+}
+
+// Ratio
+function renderRatio() {
+  const ratios = DATA.totalNonfarm.map((v, i) => +(v / DATA.hires[i]).toFixed(2));
+  const ctx = document.getElementById('ratioChart');
+  const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 280);
+  gradient.addColorStop(0, 'rgba(217,119,6,0.12)');
+  gradient.addColorStop(1, 'rgba(217,119,6,0.01)');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: DATA.dates,
+      datasets: [
+        { label: 'Openings/Hires', data: ratios, borderColor: '#d97706', backgroundColor: gradient, fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2.5 },
+        { label: 'Equilibrium (1.0)', data: Array(DATA.dates.length).fill(1), borderColor: '#d1d5db', borderDash: [6,4], pointRadius: 0, borderWidth: 1.5 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10, font: { size: 11, weight: '500' }, padding: 16 } }, tooltip: tooltipStyle },
+      scales: {
+        y: { grid: { color: '#f0f1f4' }, min: 0.8, ticks: { padding: 8 }, border: { display: false } },
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 10, padding: 8 }, border: { display: false } }
+      }
+    }
+  });
+}
+
+// Pie
+function renderPie() {
+  const sectorData = SECTORS.map(s => ({ label: s.label, value: DATA[s.key][latest], color: s.color }));
+  const otherVal = DATA.totalNonfarm[latest] - sectorData.reduce((sum, s) => sum + s.value, 0);
+  if (otherVal > 0) sectorData.push({ label: 'Other Sectors', value: otherVal, color: '#cbd5e1' });
+
+  new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: sectorData.map(s => s.label),
+      datasets: [{ data: sectorData.map(s => s.value), backgroundColor: sectorData.map(s => s.color), borderColor: '#ffffff', borderWidth: 2.5, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '62%',
+      plugins: {
+        legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11 }, padding: 10, color: '#4b5064' } },
+        tooltip: { ...tooltipStyle, callbacks: { label: ctx => { const pct = ((ctx.parsed / DATA.totalNonfarm[latest]) * 100).toFixed(1); return `${ctx.label}: ${ctx.parsed.toLocaleString()}K (${pct}%)`; } } }
+      }
+    }
+  });
+}
+
+// MoM
+function renderMoM() {
+  const changes = SECTORS.map(s => ({ label: s.label, change: DATA[s.key][latest] - DATA[s.key][prev], color: s.color })).sort((a,b) => b.change - a.change);
+  new Chart(document.getElementById('momChart'), {
+    type: 'bar',
+    data: {
+      labels: changes.map(c => c.label),
+      datasets: [{ data: changes.map(c => c.change), backgroundColor: changes.map(c => c.change >= 0 ? 'rgba(22,163,74,0.15)' : 'rgba(220,38,38,0.15)'), borderColor: changes.map(c => c.change >= 0 ? '#16a34a' : '#dc2626'), borderWidth: 1.5, borderRadius: 4, barThickness: 24 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { ...tooltipStyle, callbacks: { label: ctx => `${ctx.parsed.y > 0 ? '+' : ''}${ctx.parsed.y}K MoM` } } },
+      scales: {
+        y: { grid: { color: '#f0f1f4' }, ticks: { callback: v => (v>0?'+':'')+v+'K', padding: 8 }, border: { display: false } },
+        x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 45, padding: 4 }, border: { display: false } }
+      }
+    }
+  });
+}
+
+// Table
+function renderTable() {
+  const body = document.getElementById('tableBody');
+  const maxVal = Math.max(...SECTORS.map(s => DATA[s.key][latest]));
+
+  body.innerHTML = SECTORS
+    .sort((a,b) => DATA[b.key][latest] - DATA[a.key][latest])
+    .map(s => {
+      const cur = DATA[s.key][latest];
+      const prevVal = DATA[s.key][prev];
+      const yoyVal = DATA[s.key][yoyIdx];
+      const mom = cur - prevVal;
+      const yoy = cur - yoyVal;
+      const momPct = ((mom / prevVal) * 100).toFixed(1);
+      const yoyPct = ((yoy / yoyVal) * 100).toFixed(1);
+      const barW = ((cur / maxVal) * 100).toFixed(0);
+      return `<tr>
+        <td style="font-weight:600;color:${s.color}">${s.label}</td>
+        <td style="text-align:right;font-weight:600;color:var(--text-primary)">${cur.toLocaleString()}</td>
+        <td style="text-align:right">${prevVal.toLocaleString()}</td>
+        <td><span class="change-pill ${mom >= 0 ? 'positive' : 'negative'}">${mom > 0 ? '+' : ''}${mom} (${mom > 0 ? '+' : ''}${momPct}%)</span></td>
+        <td style="text-align:right">${yoyVal.toLocaleString()}</td>
+        <td><span class="change-pill ${yoy >= 0 ? 'positive' : 'negative'}">${yoy > 0 ? '+' : ''}${yoy} (${yoy > 0 ? '+' : ''}${yoyPct}%)</span></td>
+        <td class="bar-cell"><div class="mini-bar-track"><div class="mini-bar" style="width:${barW}%;background:${s.color}"></div></div></td>
+      </tr>`;
+    }).join('');
+}
+
+// Init
+renderKPIs();
+renderInsights();
+renderTrendChart();
+renderSectorBar();
+renderYoYChart();
+renderSectorTrends();
+renderHiresQuits();
+renderRatio();
+renderPie();
+renderMoM();
+renderTable();
+</script>
+</body>
+</html>
