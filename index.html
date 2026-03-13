@@ -558,26 +558,33 @@
 const DATA = {
   dates: ['Jan 23','Feb 23','Mar 23','Apr 23','May 23','Jun 23','Jul 23','Aug 23','Sep 23','Oct 23','Nov 23','Dec 23','Jan 24','Feb 24','Mar 24','Apr 24','May 24','Jun 24','Jul 24','Aug 24','Sep 24','Oct 24','Nov 24','Dec 24','Jan 25','Feb 25','Mar 25','Apr 25','May 25','Jun 25','Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26'],
   totalNonfarm: [10318,9857,9655,9966,9368,9180,8657,9254,9259,8580,8602,8520,8378,8440,8206,7529,7782,7416,7426,7520,6943,7379,7566,7295,7431,7242,6952,7098,7310,7204,7089,6919,7169,7170,6846,6550,6946],
+  miningLogging: [37,35,31,35,32,29,28,26,27,23,30,32,26,29,33,18,25,16,24,23,22,24,22,21,17,19,12,23,20,25,12,21,22,19,18,21,29],
   construction: [309,362,301,382,381,417,377,404,428,420,444,411,413,394,342,329,389,288,249,342,246,241,233,135,232,255,278,207,222,224,305,213,206,196,292,245,231],
   manufacturing: [717,665,683,653,557,575,514,576,605,568,535,597,557,551,517,491,541,471,481,461,466,437,415,401,447,400,389,376,401,391,428,416,389,426,389,426,495],
   tradeTranUtil: [1741,1721,1428,1713,1554,1393,1436,1232,1333,1320,1313,1260,999,1038,1021,993,1006,1055,961,1067,964,961,936,1007,1065,1008,949,1012,915,1054,1099,1140,1054,1257,1115,976,1131],
+  information: [101,144,145,146,167,156,148,155,97,101,150,141,160,129,144,87,120,108,105,105,114,178,119,105,101,125,115,134,109,123,157,141,119,117,88,112,113],
+  financialAct: [435,434,467,481,402,447,441,594,653,409,395,456,480,624,459,444,427,424,381,375,365,432,441,389,506,438,418,424,499,356,396,334,390,307,353,237,406],
   profBusSvc: [2019,1844,1825,1808,1651,1527,1254,1561,1499,1478,1329,1375,1438,1424,1311,1232,1325,1097,1302,1308,1230,1253,1508,1295,1253,1222,1211,1339,1224,1332,1240,1095,1267,1268,1309,1167,977],
-  healthCare: [1786,1678,1729,1753,1661,1754,1782,1910,1794,1663,1726,1828,1845,1786,1707,1491,1649,1607,1523,1521,1298,1477,1521,1410,1475,1457,1312,1525,1614,1466,1295,1366,1417,1349,1373,1260,1410],
-  leisureHosp: [1523,1422,1447,1378,1310,1208,1206,1185,1333,1150,1160,957,1106,1105,1211,1060,825,906,961,939,887,1007,1012,1222,1009,994,946,827,1076,999,970,1050,1152,1081,873,956,1041],
-  government: [1078,996,1038,1059,1079,1116,995,1055,992,968,1031,991,892,909,992,869,1027,968,933,952,872,909,884,889,879,875,834,817,793,859,781,720,764,786,658,722,748],
   eduHealth: [1979,1855,1924,1893,1868,1926,1951,2080,1969,1834,1893,2020,2002,1928,1889,1709,1833,1796,1703,1668,1470,1633,1704,1573,1628,1625,1454,1683,1761,1603,1429,1512,1548,1476,1490,1416,1539],
+  leisureHosp: [1523,1422,1447,1378,1310,1208,1206,1185,1333,1150,1160,957,1106,1105,1211,1060,825,906,961,939,887,1007,1012,1222,1009,994,946,827,1076,999,970,1050,1152,1081,873,956,1041],
+  otherServices: [380,379,366,418,367,387,307,386,323,309,322,281,303,309,287,297,264,286,327,281,308,304,292,260,295,281,346,254,290,239,270,277,258,239,260,271,236],
+  government: [1078,996,1038,1059,1079,1116,995,1055,992,968,1031,991,892,909,992,869,1027,968,933,952,872,909,884,889,879,875,834,817,793,859,781,720,764,786,658,722,748],
   hires: [6370,5989,5925,5876,6119,5928,5672,5846,5773,5765,5535,5583,5591,5618,5452,5469,5492,5137,5430,5204,5427,5228,5155,5292,5238,5236,5333,5391,5328,5327,5225,5145,5244,5180,5019,5272,5294],
   quits: [3839,3917,3800,3617,3999,3693,3552,3621,3644,3574,3576,3412,3347,3482,3289,3438,3386,3280,3359,3240,3123,3215,3050,3085,3203,3153,3456,3144,3287,3254,3132,3095,2990,2980,3119,3225,3137]
 };
 
 const SECTORS = [
-  { key: 'healthCare', label: 'Health Care & Social Assistance', color: '#2563eb' },
-  { key: 'tradeTranUtil', label: 'Trade, Transp. & Utilities', color: '#0891b2' },
-  { key: 'leisureHosp', label: 'Leisure & Hospitality', color: '#d97706' },
-  { key: 'profBusSvc', label: 'Professional & Business Svcs', color: '#7c3aed' },
-  { key: 'government', label: 'Government', color: '#64748b' },
-  { key: 'manufacturing', label: 'Manufacturing', color: '#059669' },
-  { key: 'construction', label: 'Construction', color: '#e11d48' },
+  { key: 'profBusSvc',    label: 'Prof. & Business Services',  color: '#2563eb' },
+  { key: 'eduHealth',     label: 'Education & Health Services', color: '#7c3aed' },
+  { key: 'tradeTranUtil', label: 'Trade, Transp. & Utilities',  color: '#0891b2' },
+  { key: 'leisureHosp',   label: 'Leisure & Hospitality',       color: '#d97706' },
+  { key: 'government',    label: 'Government',                  color: '#64748b' },
+  { key: 'manufacturing', label: 'Manufacturing',               color: '#059669' },
+  { key: 'financialAct',  label: 'Financial Activities',        color: '#0d9488' },
+  { key: 'otherServices', label: 'Other Services',              color: '#8b5cf6' },
+  { key: 'construction',  label: 'Construction',                color: '#e11d48' },
+  { key: 'information',   label: 'Information',                 color: '#ea580c' },
+  { key: 'miningLogging', label: 'Mining & Logging',            color: '#78716c' },
 ];
 
 const latest = DATA.dates.length - 1;
@@ -646,13 +653,18 @@ function renderInsights() {
   const worstMom = sectorChanges.reduce((a,b) => a.mom < b.mom ? a : b);
   const worstYoy = sectorChanges.reduce((a,b) => a.yoy < b.yoy ? a : b);
 
+  const bestYoy = sectorChanges.reduce((a,b) => a.yoy > b.yoy ? a : b);
+  const largest = sectorChanges.reduce((a,b) => a.latest > b.latest ? a : b);
+  const smallest = sectorChanges.reduce((a,b) => a.latest < b.latest ? a : b);
+
   const insights = [
-    `Total nonfarm openings at <strong>6.946M</strong> in Jan 2026, ${totalMom > 0 ? 'up' : 'down'} ${Math.abs(totalMom)}K from Dec (${totalMom > 0 ? '+' : ''}${((totalMom/DATA.totalNonfarm[prev])*100).toFixed(1)}% MoM)`,
-    `Year-over-year openings ${totalYoy > 0 ? 'up' : 'down'} ${Math.abs(totalYoy)}K (${((totalYoy/DATA.totalNonfarm[yoyIdx])*100).toFixed(1)}%) vs Jan 2025`,
+    `Total nonfarm openings at <strong>${(DATA.totalNonfarm[latest]/1000).toFixed(2)}M</strong> in ${DATA.dates[latest]}, ${totalMom > 0 ? 'up' : 'down'} ${Math.abs(totalMom)}K from prior month (${totalMom > 0 ? '+' : ''}${((totalMom/DATA.totalNonfarm[prev])*100).toFixed(1)}% MoM)`,
+    `Year-over-year openings ${totalYoy > 0 ? 'up' : 'down'} ${Math.abs(totalYoy)}K (${((totalYoy/DATA.totalNonfarm[yoyIdx])*100).toFixed(1)}%) from ${DATA.dates[yoyIdx]}`,
     `Openings-to-hires ratio at <strong>${ratio}</strong>, continuing normalization from post-pandemic highs (~2.0)`,
-    `<strong>MoM winner:</strong> ${bestMom.label} (+${bestMom.mom}K) &nbsp;|&nbsp; <strong>MoM laggard:</strong> ${worstMom.label} (${worstMom.mom}K)`,
-    `Professional & Business Services dropped to <strong>977K</strong> openings, the lowest reading in this series`,
-    `Quits steady at <strong>3.137M</strong>, well below 2023 levels &mdash; workers staying put amid cooling demand`,
+    `<strong>MoM gainer:</strong> ${bestMom.label} (${bestMom.mom > 0 ? '+' : ''}${bestMom.mom}K) &nbsp;|&nbsp; <strong>MoM laggard:</strong> ${worstMom.label} (${worstMom.mom}K)`,
+    `<strong>YoY gainer:</strong> ${bestYoy.label} (${bestYoy.yoy > 0 ? '+' : ''}${bestYoy.yoy}K) &nbsp;|&nbsp; <strong>YoY laggard:</strong> ${worstYoy.label} (${worstYoy.yoy}K)`,
+    `Largest sector: <strong>${largest.label}</strong> (${largest.latest}K) &nbsp;|&nbsp; Smallest: <strong>${smallest.label}</strong> (${smallest.latest}K)`,
+    `Quits at <strong>${(DATA.quits[latest]/1000).toFixed(1)}M</strong>, well below 2023 levels &mdash; workers staying put amid cooling demand`,
   ];
   list.innerHTML = insights.map(i => `<li>${i}</li>`).join('');
 }
